@@ -90,6 +90,7 @@ if (MAKERS_LLN_NATIVE_TESTS)
         )
     endif ()
 elseif (CMAKE_SYSTEM_PROCESSOR STREQUAL "avr")
+    target_sources(picosound PRIVATE src/infrastructure/ArduinoAdapter.cpp)
     target_compile_options(picosound PRIVATE -Os)
     target_include_directories(picosound PUBLIC "${ARDUINO_CORE}" "${ARDUINO_VARIANT}")
     target_compile_definitions(picosound PUBLIC

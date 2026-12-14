@@ -1,8 +1,10 @@
 # AGENTS.md — MakersLLN PicoSound Processor
 
-PicoSound Processor is a lightweight Arduino library for educational projects,
-including workshops for children learning electronics and programming. Keep
-the public interface small enough for beginners to use in a sketch.
+PicoSound Processor is a lightweight, portable Arduino library for educational
+projects, including workshops for children learning electronics and programming.
+Keep the public interface small enough for beginners to use in a sketch. The
+classic Arduino Nano (ATmega328P) is the reference and validation board.
+The library is intended to run on other compatible Arduino platforms.
 
 ## Development workflow
 
@@ -32,6 +34,17 @@ C++11-compatible namespace syntax.
 - The public facade owns microphone acquisition and coordinates sampling.
   Isolate Arduino headers, ADC access and clocks from the native DSP engine.
   The engine processes individual samples and measures amplitudes.
+- Follow the NAYS convention with `src/infrastructure/ArduinoAdapter.h` and
+  `ArduinoAdapter.cpp`. Put `micros()` and `analogRead()` in the
+  `makerslln::infrastructure::arduino` namespace so native tests can supply
+  simple test doubles. Use only the standard Arduino APIs for these operations.
+  Leave the ADC prescaler at the Arduino core's setting and keep direct
+  register access and architecture-specific adapters out of V1.
+- V1 assumes that the Arduino core returns 10-bit ADC readings. Store raw
+  readings as `uint16_t` in the range 0–1023. Keep the core's resolution
+  setting and use the readings directly, without resolution conversion.
+- Prefer portability and simplicity. Consider hardware-specific optimization
+  only after measurements demonstrate that it is necessary.
 - The application chooses thresholds, weights, colors, visual effects and output
   devices. Keep LED control and serial reporting in examples.
 - Beat analyzes changes in level over time. It belongs to a separate future
@@ -40,13 +53,15 @@ C++11-compatible namespace syntax.
 ## Public contract
 
 - The explicit constructor takes one required analog pin of type `uint8_t`.
-  Store it immutably. There is no default pin. Defer hardware access to `begin()`.
-- `begin()` initializes hardware, filter coefficients and measurement state.
+  Store it immutably. There is no default pin. Defer hardware access until
+  `begin()` or later.
+- `begin()` initializes filter coefficients, sampling state and measurement state.
   Only the two cutoffs are configurable. Defaults are 340 Hz and 800 Hz.
   Validate `0 < lowCutoff < highCutoff < sampleRate / 2` and follow project
   conventions for reporting invalid parameters.
-- `sync()` advances acquisition and processing without waiting for the next
-  sample or a complete window. It returns `SoundLevels` by value.
+- `sync()` advances acquisition and processing. When a sample is due, it may
+  perform one synchronous `analogRead()`. It does not busy-wait for the next
+  sampling time or wait for a complete window. It returns `SoundLevels` by value.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
@@ -67,9 +82,10 @@ unchanged. Between publications, return the last complete levels with
 
 ## DSP algorithm
 
-Keep the nominal sample rate (6,250 Hz), sample interval (160 µs), ADC
-prescaler (64) and window size (200 samples) internal to V1. A window spans
-32 ms at the nominal rate.
+The experimental sampling target is 6,250 Hz, with 160 µs between samples.
+Keep this target and the 200-sample window size internal to V1. A window
+spans 32 ms at the nominal rate. Validate the achievable cadence using the
+standard Arduino APIs on the reference board.
 
 Use two first-order IIR high-pass filters. Compute the following coefficients
 once per filter during initialization, using its configured cutoff `fc` and
@@ -109,10 +125,11 @@ the library architecture and output format.
 uses a MAX4466 on A0 and a common-cathode RGB LED with 220-ohm resistors.
 Red uses D9, green D10 and blue D11.
 
-- The sketch uses the V1 nominal parameters and default cutoffs above.
-  It sets the ADC prescaler through the ATmega328P ADC register, acquires
-  at most one sample per loop and timestamps it with the current `micros()`
-  reading. This documents the prototype's scheduling behavior only.
+- The sketch uses the nominal sample rate, window size and default cutoffs
+  above. It sets an ADC prescaler of 64 through the ATmega328P ADC register,
+  acquires at most one sample per loop, and timestamps it with the current
+  `micros()` reading. The prescaler and register writes are specific to the
+  prototype experiment.
 - It reports Raw, Low, Mid and High amplitudes at 115200 baud. The LED
   lights only when raw amplitude exceeds 8 ADC counts. Low, mid and high
   drive red, green and blue respectively. Each band is divided by the
@@ -152,8 +169,8 @@ visual response in a shop with 3D printers running.
 Aim for 100% executable-line coverage with native Google Test. Cover startup,
 cutoff boundaries, constant input, synthetic tones, independent raw extrema,
 linear scaling and saturation. Check the 199th, 200th and 201st samples,
-identical consecutive windows and filter continuity. Test late calls and
-clock rollover once the scheduling policy is chosen. Report native tests,
+identical consecutive windows and filter continuity. Use native test doubles
+for sampling deadlines, late calls and 32-bit clock rollover. Report native tests,
 AVR builds, simulation and physical measurements separately.
 
 ## Three open V1 items
@@ -161,8 +178,11 @@ AVR builds, simulation and physical measurements separately.
 1. **Conversion factor.** Use actual serial measurements of Raw, Low, Mid
    and High to select a common scale. The prototype's relative RGB mapping
    provides no absolute calibration.
-2. **Sampling schedule.** Choose a nonblocking acquisition strategy,
-   including how to handle late samples and clock rollover. Avoid busy waiting.
-3. **Nano performance.** Measure actual cadence, jitter and coexistence
-   with other Arduino work on the classic Nano. Verify the reconstructed
-   reference sketch on hardware before treating it as a hardware baseline.
+2. **Sampling schedule.** Define the scheduling tolerance for cooperative
+   sampling with `micros()` and one synchronous read per due call. Skip missed
+   slots without a burst of catch-up reads and handle 32-bit clock rollover.
+3. **Nano performance.** Measure `analogRead()` duration, sample cadence,
+   jitter and coexistence with other Arduino work on the classic Nano. Use
+   these measurements to assess the feasibility of 6,250 Hz with the standard
+   APIs. Verify the reconstructed reference sketch on hardware before treating
+   it as a hardware baseline.

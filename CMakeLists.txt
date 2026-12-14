@@ -9,7 +9,11 @@ set(CMAKE_CXX_STANDARD 11)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-add_library(picosound STATIC src/PicoSound.cpp src/PicoSound.h)
+add_library(picosound STATIC
+        src/PicoSound.cpp
+        src/PicoSound.h
+        src/detail/DspEngine.cpp
+)
 target_include_directories(picosound PUBLIC src)
 target_compile_features(picosound PUBLIC cxx_std_11)
 
@@ -41,7 +45,10 @@ if (MAKERS_LLN_NATIVE_TESTS)
     picosound_add_googletest()
 
     enable_testing()
-    add_executable(picosound_tests tests/SmokeTests.cpp)
+    add_executable(picosound_tests
+            tests/SmokeTests.cpp
+            tests/DspEngineTests.cpp
+    )
     target_link_libraries(picosound_tests PRIVATE picosound GTest::gtest_main)
 
     include(GoogleTest)

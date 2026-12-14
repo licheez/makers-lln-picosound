@@ -31,9 +31,9 @@ namespace makerslln
             /**
              * @brief Analyzes individual samples in non-overlapping windows.
              *
-             * @details The caller supplies samples at a nominal rate of
-             * 6250 Hz. The engine tracks extrema over each 200-sample window
-             * and preserves filter history across window boundaries.
+             * @details The caller supplies samples at the configured nominal
+             * rate. The engine tracks extrema over each measurement window
+             * and preserves filter history across ordinary window boundaries.
              */
             class DspEngine
             {
@@ -44,18 +44,26 @@ namespace makerslln
                  * @param lowCutoffHz Lower cutoff frequency in hertz.
                  * @param highCutoffHz Upper cutoff frequency in hertz.
                  * @pre The caller has validated
-                 * `0 < lowCutoffHz < highCutoffHz < 3125`.
+                 * `0 < lowCutoffHz < highCutoffHz < NYQUIST_HZ`.
                  * @note The first sample after reset seeds the filter
                  * histories and counts toward the first window.
                  */
                 void reset(float lowCutoffHz, float highCutoffHz);
 
                 /**
+                 * @brief Discards the current window and filter history after a gap.
+                 * @details Keeps the coefficients. The next sample seeds both
+                 * filters and starts a fresh window.
+                 * @pre Call reset() before restarting the engine.
+                 */
+                void restart();
+
+                /**
                  * @brief Processes one raw sample and reports window completion.
                  * @param sample Unscaled ADC reading in the range [0, 1023].
                  * @param[out] amplitudes Peak-to-peak values written together
                  * when the sample completes a window. Unchanged otherwise.
-                 * @return True when this sample completes the 200-sample
+                 * @return True when this sample completes the measurement
                  * window and writes the result. False otherwise.
                  * @pre Call reset() before submitting the first sample.
                  */

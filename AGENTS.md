@@ -82,10 +82,12 @@ unchanged. Between publications, return the last complete levels with
 
 ## DSP algorithm
 
-The experimental sampling target is 6,250 Hz, with 160 µs between samples.
-Keep this target and the 200-sample window size internal to V1. A window
-spans 32 ms at the nominal rate. Validate the achievable cadence using the
-standard Arduino APIs on the reference board.
+The experimental V1 sampling target is 4,000 Hz with 128 samples per window.
+This gives a 250 µs sampling interval and a nominal window duration of 32 ms.
+Keep the parameters internal and derive the interval and Nyquist limit from
+the sample rate in one place. Compute the filter coefficients at that rate.
+The default cutoffs remain 340 Hz and 800 Hz. Prioritize a regular cadence
+over the maximum achievable sampling rate.
 
 Use two first-order IIR high-pass filters. Compute the following coefficients
 once per filter during initialization, using its configured cutoff `fc` and
@@ -125,11 +127,11 @@ the library architecture and output format.
 uses a MAX4466 on A0 and a common-cathode RGB LED with 220-ohm resistors.
 Red uses D9, green D10 and blue D11.
 
-- The sketch uses the nominal sample rate, window size and default cutoffs
-  above. It sets an ADC prescaler of 64 through the ATmega328P ADC register,
+- The original experimental configuration uses 6,250 Hz, a 160 µs sampling
+  interval, 200 samples per 32 ms window, and cutoffs of 340 Hz and 800 Hz.
+  The sketch sets an ADC prescaler of 64 through the ATmega328P ADC register,
   acquires at most one sample per loop, and timestamps it with the current
-  `micros()` reading. The prescaler and register writes are specific to the
-  prototype experiment.
+  `micros()` reading. These settings describe the prototype experiment.
 - It reports Raw, Low, Mid and High amplitudes at 115200 baud. The LED
   lights only when raw amplitude exceeds 8 ADC counts. Low, mid and high
   drive red, green and blue respectively. Each band is divided by the
@@ -168,21 +170,24 @@ visual response in a shop with 3D printers running.
 
 Aim for 100% executable-line coverage with native Google Test. Cover startup,
 cutoff boundaries, constant input, synthetic tones, independent raw extrema,
-linear scaling and saturation. Check the 199th, 200th and 201st samples,
+linear scaling and saturation. Check the 127th, 128th and 129th samples,
 identical consecutive windows and filter continuity. Use native test doubles
 for sampling deadlines, late calls and 32-bit clock rollover. Report native tests,
 AVR builds, simulation and physical measurements separately.
 
 ## Three open V1 items
 
-1. **Conversion factor.** Use actual serial measurements of Raw, Low, Mid
-   and High to select a common scale. The prototype's relative RGB mapping
-   provides no absolute calibration.
-2. **Sampling schedule.** Define the scheduling tolerance for cooperative
-   sampling with `micros()` and one synchronous read per due call. Skip missed
-   slots without a burst of catch-up reads and handle 32-bit clock rollover.
+1. **Conversion factor.** The initial common scale maps 1,023 ADC counts
+   to 255. Use actual serial measurements of Raw, Low, Mid and High to
+   validate or adjust this provisional scale. The prototype's relative RGB
+   mapping provides no absolute calibration.
+2. **Sampling schedule.** Start with a provisional 20 µs tolerance for
+   cooperative sampling with `micros()` and one synchronous read per due call.
+   Skip missed slots without a burst of catch-up reads and handle 32-bit
+   clock rollover. After a gap, retain the last published levels and start
+   a new window with freshly seeded filter history and the same coefficients.
 3. **Nano performance.** Measure `analogRead()` duration, sample cadence,
-   jitter and coexistence with other Arduino work on the classic Nano. Use
-   these measurements to assess the feasibility of 6,250 Hz with the standard
-   APIs. Verify the reconstructed reference sketch on hardware before treating
-   it as a hardware baseline.
+   jitter and time available for other sketch work on the classic Nano. Check
+   band separation and the visual response to music at the 4,000 Hz target
+   using standard Arduino APIs. Verify the reconstructed reference sketch on
+   hardware before treating it as a hardware baseline.

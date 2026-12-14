@@ -2,15 +2,17 @@
 #include <cmath>
 
 #include "detail/DspEngine.h"
+#include "detail/SamplingParameters.h"
 
 using makerslln::picosound::detail::DspEngine;
+using makerslln::picosound::detail::NYQUIST_HZ;
+using makerslln::picosound::detail::SAMPLE_RATE_HZ;
+using makerslln::picosound::detail::WINDOW_SIZE;
 using makerslln::picosound::detail::WindowAmplitudes;
 
 namespace
 {
     constexpr double PI = 3.14159265358979323846;
-    constexpr double SAMPLE_RATE_HZ = 6250.0;
-    constexpr unsigned WINDOW_SIZE = 200;
 
     /** @brief Checks all four amplitudes of a published or preserved result. */
     void expectAmplitudes(const WindowAmplitudes& actual, const WindowAmplitudes& expected)
@@ -99,7 +101,7 @@ TEST(DspEngineTests, UsesConfiguredCutoffsForTheStepResponse)
     const CutoffPair cutoffs[] = {
         {340.0f, 800.0f},
         {400.0f, 1200.0f},
-        {1.0f, std::nextafter(3125.0f, 0.0f)}
+        {1.0f, std::nextafter(NYQUIST_HZ, 0.0f)}
     };
 
     DspEngine engine;
@@ -127,7 +129,7 @@ TEST(DspEngineTests, UsesConfiguredCutoffsForTheStepResponse)
 
 TEST(DspEngineTests, SyntheticTonesDominateTheirExpectedBands)
 {
-    const double frequencies[] = {100.0, 500.0, 2000.0};
+    const double frequencies[] = {100.0, 500.0, 1500.0};
     DspEngine engine;
 
     for (unsigned band = 0; band < 3; ++band)

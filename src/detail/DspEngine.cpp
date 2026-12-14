@@ -2,11 +2,11 @@
 
 #include <math.h>
 
+#include "SamplingParameters.h"
+
 namespace
 {
-    constexpr float SAMPLE_RATE_HZ = 6250.0f;
     constexpr float PI = 3.14159265358979323846f;
-    constexpr uint8_t WINDOW_SIZE = 200;
 }
 
 namespace makerslln
@@ -26,10 +26,13 @@ namespace makerslln
 
                 _upperFilter = makeFilter(highCutoffHz);
                 _lowerFilter = makeFilter(lowCutoffHz);
-                _rawExtrema = {};
-                _lowExtrema = {};
-                _midExtrema = {};
-                _highExtrema = {};
+                restart();
+            }
+
+            void DspEngine::restart()
+            {
+                _upperFilter.previousOutput = 0.0f;
+                _lowerFilter.previousOutput = 0.0f;
                 _samplesInWindow = 0;
                 _filtersPrimed = false;
             }

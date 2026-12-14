@@ -30,7 +30,15 @@ if (MAKERS_LLN_NATIVE_TESTS)
     )
     set(INSTALL_GTEST OFF CACHE BOOL "Install Google Test with PicoSound")
     set(gtest_force_shared_crt ON CACHE BOOL "Use the shared MSVC runtime")
-    FetchContent_MakeAvailable(googletest)
+    function(picosound_add_googletest)
+        # Google Test 1.12.1 declares CMake 3.5 policy compatibility.
+        if (CMAKE_VERSION VERSION_GREATER_EQUAL 4.0
+                AND "${CMAKE_POLICY_VERSION_MINIMUM}" VERSION_LESS 3.10)
+            set(CMAKE_POLICY_VERSION_MINIMUM 3.10)
+        endif ()
+        FetchContent_MakeAvailable(googletest)
+    endfunction()
+    picosound_add_googletest()
 
     enable_testing()
     add_executable(picosound_tests tests/SmokeTests.cpp)

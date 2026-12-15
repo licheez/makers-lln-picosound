@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.21)
 
-project(PicoSound LANGUAGES CXX)
+project(PicoSound VERSION 1.0.0 LANGUAGES CXX)
 
 option(MAKERS_LLN_NATIVE_TESTS "Build native unit tests" ON)
 option(PICOSOUND_COVERAGE "Enable GCC line coverage for native tests" OFF)

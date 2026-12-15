@@ -14,18 +14,24 @@ namespace makerslln
     {
         namespace detail
         {
+            /** @brief Number of fractional bits in the engine's ADC units. */
+            constexpr uint8_t ADC_FRACTION_BITS = 3;
+
+            /** @brief Number of fixed-point units per ADC count. */
+            constexpr uint16_t ADC_UNITS_PER_COUNT = 1U << ADC_FRACTION_BITS;
+
             /**
              * @brief Holds the peak-to-peak amplitudes of one complete window.
              *
-             * @details Values are in ADC counts before scaling to the public
-             * output range. Filtered amplitudes may contain fractional counts.
+             * @details Values are in fixed-point ADC units before scaling to
+             * the public output range. One ADC count is ADC_UNITS_PER_COUNT units.
              */
             struct WindowAmplitudes
             {
-                float raw; ///< Independently measured amplitude of the unfiltered input.
-                float low; ///< Amplitude of the low-frequency band.
-                float mid; ///< Amplitude of the mid-frequency band.
-                float high; ///< Amplitude of the high-frequency band.
+                uint16_t raw; ///< Independently measured amplitude of the unfiltered input.
+                uint16_t low; ///< Amplitude of the low-frequency band.
+                uint16_t mid; ///< Amplitude of the mid-frequency band.
+                uint16_t high; ///< Amplitude of the high-frequency band.
             };
 
             /**
@@ -73,17 +79,18 @@ namespace makerslln
                 /** @brief Coefficients and history for one first-order high-pass filter. */
                 struct HighPassState
                 {
-                    float a; ///< Feedback coefficient for the previous output.
-                    float b; ///< Gain applied to the difference between consecutive inputs.
-                    float previousInput; ///< Most recent input to this filter.
-                    float previousOutput; ///< Most recent output from this filter.
+                    int16_t a; ///< Q14 feedback coefficient for the previous output.
+                    int16_t b; ///< Q14 gain applied to the difference between consecutive inputs.
+                    int16_t previousInput; ///< Most recent input in fixed-point ADC units.
+                    int16_t previousOutput; ///< Most recent output in fixed-point ADC units.
+                    int16_t roundingCorrection; ///< Signed rounding correction for the next accumulator.
                 };
 
                 /** @brief Running extrema for one signal in the current window. */
                 struct Extrema
                 {
-                    float minimum; ///< Smallest value observed in the current window.
-                    float maximum; ///< Largest value observed in the current window.
+                    int16_t minimum; ///< Smallest value observed in fixed-point ADC units.
+                    int16_t maximum; ///< Largest value observed in fixed-point ADC units.
                 };
 
                 HighPassState _upperFilter; ///< Extracts the high band from the raw signal.

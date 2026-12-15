@@ -12,6 +12,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 add_library(picosound STATIC
         src/PicoSound.h
         src/PicoSoundProcessor.cpp
+        src/PicoSoundTypes.cpp
         src/detail/DspEngine.cpp
 )
 target_include_directories(picosound PUBLIC src)
@@ -49,6 +50,7 @@ if (MAKERS_LLN_NATIVE_TESTS)
             tests/SmokeTests.cpp
             tests/DspEngineTests.cpp
             tests/PicoSoundProcessorTests.cpp
+            tests/SoundLevelsTests.cpp
     )
     target_link_libraries(picosound_tests PRIVATE picosound GTest::gtest_main)
 

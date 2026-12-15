@@ -34,50 +34,17 @@ namespace
     constexpr uint8_t RED_PIN = 9;
     constexpr uint8_t GREEN_PIN = 10;
     constexpr uint8_t BLUE_PIN = 11;
-    constexpr uint8_t MIN_RAW_LEVEL = 2; ///< Minimum published raw level for RGB output.
 
     makerslln::picosound::PicoSoundProcessor processor(A0);
     bool started = false;
 
-    /**
-     * @brief Maps amplitudes above 82% of the strongest band to PWM intensity.
-     * @param amplitude Measured level of the band.
-     * @param maximum Measured level of the strongest band.
-     * @return PWM intensity clamped to 0–255 and rounded down.
-     */
-    uint8_t colorIntensity(uint8_t amplitude, uint8_t maximum)
-    {
-        if (maximum == 0)
-            return 0;
-        if (amplitude >= maximum)
-            return 255;
-
-        const int16_t excess = 50 * static_cast<int16_t>(amplitude) -
-                               41 * static_cast<int16_t>(maximum);
-        if (excess <= 0)
-            return 0;
-
-        // The signed difference fits in 16 bits, but the scaled numerator does not.
-        const uint32_t numerator = 85UL * static_cast<uint16_t>(excess);
-        const uint16_t denominator = 3U * maximum;
-        return static_cast<uint8_t>(numerator / denominator);
-    }
-
     /** @brief Sets RGB intensities relative to the strongest measured band. */
     void showBands(const makerslln::picosound::SoundLevels& levels)
     {
-        const uint8_t strongest = max(levels.low, max(levels.mid, levels.high));
-        if (levels.raw < MIN_RAW_LEVEL || strongest == 0)
-        {
-            analogWrite(RED_PIN, 0);
-            analogWrite(GREEN_PIN, 0);
-            analogWrite(BLUE_PIN, 0);
-            return;
-        }
-
-        analogWrite(RED_PIN, colorIntensity(levels.low, strongest));
-        analogWrite(GREEN_PIN, colorIntensity(levels.mid, strongest));
-        analogWrite(BLUE_PIN, colorIntensity(levels.high, strongest));
+        const auto relative = levels.dominant();
+        analogWrite(RED_PIN, relative.low);
+        analogWrite(GREEN_PIN, relative.mid);
+        analogWrite(BLUE_PIN, relative.high);
     }
 
 #ifdef PICOSOUND_MEASURE_ADC

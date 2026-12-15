@@ -10,17 +10,23 @@ namespace
 
     /**
      * @brief Converts an amplitude from ADC counts to the V1 output scale.
-     * @param amplitude Peak-to-peak amplitude in ADC counts.
-     * @return Amplitude on the provisional 0–255 scale, capped at 255.
+     * @param amplitude Peak-to-peak amplitude in fixed-point ADC units.
+     * @return Amplitude on the 0–255 scale, truncated and capped at 255.
      */
-    uint8_t scaleAmplitude(const float amplitude)
+    uint8_t scaleAmplitude(const uint16_t amplitude)
     {
-        constexpr float FULL_SCALE_ADC = 1023.0f;
-        constexpr uint8_t FULL_SCALE_OUTPUT = UINT8_MAX;
-        const float scaled = amplitude * (FULL_SCALE_OUTPUT / FULL_SCALE_ADC);
-        if (scaled >= FULL_SCALE_OUTPUT)
-            return FULL_SCALE_OUTPUT;
-        return static_cast<uint8_t>(scaled);
+        constexpr uint16_t FULL_SCALE = 1023U * sampling::ADC_UNITS_PER_COUNT;
+        constexpr uint16_t BUCKET_SIZE = 4U * sampling::ADC_UNITS_PER_COUNT;
+        constexpr uint16_t BUCKET_DEFICIT = FULL_SCALE - UINT8_MAX * BUCKET_SIZE;
+        if (amplitude >= FULL_SCALE)
+            return UINT8_MAX;
+
+        // The exact scaled value is quotient plus a fractional correction:
+        // (255 * remainder - BUCKET_DEFICIT * quotient) / FULL_SCALE.
+        // Its magnitude is less than one, so truncation only needs a comparison.
+        const uint16_t quotient = amplitude / BUCKET_SIZE;
+        const uint16_t remainder = amplitude % BUCKET_SIZE;
+        return static_cast<uint8_t>(quotient - (UINT8_MAX * remainder < BUCKET_DEFICIT * quotient));
     }
 }
 

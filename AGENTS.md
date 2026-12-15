@@ -140,13 +140,13 @@ amplitudes with an integer conversion equivalent to truncating
 
 ## Reference hardware and experimental evidence
 
-Preserve the sketches in `poc/` unchanged unless Pierre explicitly requests
+Preserve the sketches in `extras/poc/` unchanged unless Pierre explicitly requests
 an edit. Use them as regression references. The V1 contract above governs
 the library architecture and output format.
 
 ### Three-band DSP
 
-[`poc/DSP_05_RGB_ThreeBands/DSP_05_RGB_ThreeBands.ino`](poc/DSP_05_RGB_ThreeBands/DSP_05_RGB_ThreeBands.ino)
+[`extras/poc/DSP_05_RGB_ThreeBands/DSP_05_RGB_ThreeBands.ino`](extras/poc/DSP_05_RGB_ThreeBands/DSP_05_RGB_ThreeBands.ino)
 uses a MAX4466 on A0 and a common-cathode RGB LED with 220-ohm resistors.
 Red uses D9, green D10 and blue D11.
 
@@ -174,7 +174,7 @@ Red uses D9, green D10 and blue D11.
 
 ### Beat response
 
-[`poc/Beat/Beat.ino`](poc/Beat/Beat.ino) uses A1 via the external
+[`extras/poc/Beat/Beat.ino`](extras/poc/Beat/Beat.ino) uses A1 via the external
 `VolAnalyzer` dependency, red PWM output on D5 and serial plotting at
 115200 baud. The source and wiring feeding A1 are undocumented. The
 repository neither bundles `VolAnalyzer` nor specifies its version.

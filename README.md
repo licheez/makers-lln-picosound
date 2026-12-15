@@ -38,7 +38,7 @@ or a classroom experiment comparing the sounds of different instruments.
 
 1. Open the [PicoSound repository on GitHub](https://github.com/licheez/makers-lln-picosound) and choose **Code → Download ZIP**.
 2. In the Arduino IDE, choose **Sketch → Include Library → Add .ZIP Library…** and select the downloaded archive. See the [Arduino IDE installation guide](https://support.arduino.cc/hc/en-us/articles/5145457742236-Install-libraries-in-the-Arduino-IDE).
-3. Open **File → Examples → PicoSound → DominantRgb**, or paste the Quick Start sketch into a new sketch.
+3. Open **File → Examples → MakersLLN PicoSound → DominantRgb**, or paste the Quick Start sketch into a new sketch.
 
 ## 🚀 Quick start
 
@@ -354,7 +354,7 @@ cmake --build --preset arduino-avr
 
 The build produces the AVR library and compiles both the
 [library integration sketch](examples/BuildSmokeTest/BuildSmokeTest.ino)
-and the [DSP proof of concept](poc/DSP_05_RGB_ThreeBands/DSP_05_RGB_ThreeBands.ino)
+and the [DSP proof of concept](extras/poc/DSP_05_RGB_ThreeBands/DSP_05_RGB_ThreeBands.ino)
 for `arduino:avr:nano:cpu=atmega328`.
 
 ## 📄 License and author

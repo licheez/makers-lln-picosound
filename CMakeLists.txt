@@ -114,7 +114,7 @@ elseif (CMAKE_SYSTEM_PROCESSOR STREQUAL "avr")
     add_custom_target(dsp-poc ALL
             COMMAND "${ARDUINO_CLI}" compile --fqbn "${ARDUINO_FQBN}"
             --build-path "${CMAKE_CURRENT_BINARY_DIR}/dsp-poc"
-            "${CMAKE_CURRENT_SOURCE_DIR}/poc/DSP_05_RGB_ThreeBands"
+            "${CMAKE_CURRENT_SOURCE_DIR}/extras/poc/DSP_05_RGB_ThreeBands"
             USES_TERMINAL
             VERBATIM
     )

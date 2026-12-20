@@ -197,12 +197,21 @@ visual response in a shop with 3D printers running.
 
 ## Verification
 
-Aim for 100% executable-line coverage with native Google Test. Cover startup,
-cutoff boundaries, constant input, synthetic tones, independent raw extrema,
-linear scaling and saturation. Check the 127th, 128th and 129th samples,
-identical consecutive windows and filter continuity. Exercise long full-scale
-signals at extreme cutoffs and verify the integer relative mapping against
-the validated formula over the full 8-bit domain. Use native test doubles
+Use native Google Test and CTest with GCC, matching gcov and gcovr.
+Require 100% coverage of executable lines, functions and branches in
+instrumented code under `src/`. For each metric, check that the project
+total is positive and the covered count equals the total exactly.
+
+Keep the `src/` filter and use `--exclude-throw-branches` to omit only
+exception paths marked by gcov. The Nano build disables C++ exceptions.
+Use the raw diagnostic in the README to investigate changes in the
+excluded branches. Keep `coverage.txt` and `coverage.json` for CI.
+
+Cover startup, cutoff boundaries, constant input, synthetic tones, independent
+raw extrema, linear scaling and saturation. Check the 127th, 128th and 129th
+samples, identical consecutive windows and filter continuity. Exercise long
+full-scale signals at extreme cutoffs and verify the integer relative mapping
+against the validated formula over the full 8-bit domain. Use native test doubles
 for sampling deadlines, late calls and 32-bit clock rollover. Report native
 tests, AVR builds, simulation and physical measurements separately.
 

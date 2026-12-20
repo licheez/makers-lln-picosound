@@ -1,0 +1,164 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="760" viewBox="0 0 1120 760" role="img" aria-labelledby="title description">
+  <title id="title">PicoSound · From sound to color</title>
+  <desc id="description">The default filters overlap around the 340 Hz and 800 Hz cutoffs. The strongest bands for 100, 500 and 1,500 Hz are low, mid and high respectively. For a separate example window with raw level 120, the red, green and blue PWM values are 100, 92 and 80 in DirectRgb, 255, 141 and 0 in DominantRgb, and 100, 23 and 20 in WeightedDominantRgb.</desc>
+  <style>
+    text { font-family: "Segoe UI", Arial, sans-serif; fill: #18324b; font-size: 19px; font-variant-numeric: tabular-nums }
+    .heading { font-size: 26px; font-weight: 700 }
+    .subheading { font-size: 21px; font-weight: 600 }
+    .tick { fill: #425d71; font-size: 18px }
+    .name { font-weight: 600 }
+    .grid { fill: none; stroke: #d3e2e8; stroke-width: 1.4 }
+    .guide { fill: none; stroke: #7693a4; stroke-width: 1.6; stroke-dasharray: 5 5 }
+    .axis { fill: none; stroke: #425d71; stroke-width: 1.8 }
+    .curve { fill: none; stroke-width: 4.5; stroke-linejoin: round }
+    .low { fill: #b12d34 }
+    .mid { fill: #006b4b }
+    .high { fill: #1d59ac }
+    .track { fill: #e6eef3 }
+  </style>
+  <rect x="1" y="1" width="1118" height="758" rx="18" fill="#fbfdfe" stroke="#d3e2e8" stroke-width="2"/>
+  <text class="heading" x="35" y="46">PicoSound · From sound to color</text>
+  <text class="tick" x="1085" y="45" text-anchor="end">Arduino Nano · MAX4466</text>
+  <path class="grid" d="M35 72H1085M35 486H1085"/>
+
+  <g id="response">
+    <text class="subheading" x="35" y="112">Default filter response</text>
+    <text class="tick" x="1085" y="112" text-anchor="end">4,000 samples/s · Cutoffs at 340 Hz and 800 Hz</text>
+    <path class="grid" d="M96 190H1056M96 242.5H1056M96 295H1056M96 347.5H1056M672 190V400M864 190V400M1056 190V400"/>
+    <path id="cutoffs" class="guide" d="M259.2 183V400M480 183V400"/>
+    <path class="axis" d="M96 183V400H1056M96 400v8M259.2 400v8M480 400v8M672 400v8M864 400v8M1056 400v8"/>
+    <text class="tick" x="22" y="162">Gain</text>
+    <g text-anchor="end">
+      <text class="tick" x="78" y="196">1.0</text>
+      <text class="tick" x="78" y="301">0.5</text>
+      <text class="tick" x="78" y="406">0</text>
+    </g>
+    <g text-anchor="middle">
+      <text class="tick" x="96" y="432">0</text>
+      <text class="name" x="259.2" y="432">340</text>
+      <text class="name" x="480" y="432">800</text>
+      <text class="tick" x="672" y="432">1,200</text>
+      <text class="tick" x="864" y="432">1,600</text>
+      <text class="tick" x="1056" y="432">2,000</text>
+      <text class="tick" x="576" y="464">Frequency (Hz)</text>
+    </g>
+
+    <!-- Linear response of DspEngine at the default Q14 coefficients, before sample rounding.
+         For each cutoff, H = b(1 - z^-1) / (1 - (2b - 1)z^-1).
+         High = H800, mid = (1 - H800)H340, low = (1 - H800)(1 - H340).
+         x = 96 + 0.48f, y = 400 - 210 times magnitude. -->
+    <polyline id="low-gain" class="curve" stroke="#c13d40" points="
+      96,190 105.6,190.39 115.2,191.57 124.8,193.49 134.4,196.11 144,199.36 153.6,203.18 163.2,207.47
+      172.8,212.17 182.4,217.18 192,222.44 201.6,227.86 211.2,233.4 220.8,238.98 230.4,244.58 240,250.14
+      249.6,255.63 259.2,261.04 268.8,266.33 278.4,271.5 288,276.54 297.6,281.43 307.2,286.16 316.8,290.75
+      326.4,295.18 336,299.47 345.6,303.6 355.2,307.58 364.8,311.42 374.4,315.11 384,318.67 393.6,322.1
+      403.2,325.4 412.8,328.57 422.4,331.63 432,334.57 441.6,337.39 451.2,340.12 460.8,342.73 470.4,345.25
+      480,347.68 489.6,350.01 499.2,352.25 508.8,354.41 518.4,356.49 528,358.5 537.6,360.42 547.2,362.28
+      556.8,364.06 566.4,365.78 576,367.43 585.6,369.02 595.2,370.55 604.8,372.03 614.4,373.44 624,374.81
+      633.6,376.12 643.2,377.38 652.8,378.6 662.4,379.77 672,380.89 681.6,381.97 691.2,383.01 700.8,384
+      710.4,384.96 720,385.88 729.6,386.76 739.2,387.61 748.8,388.42 758.4,389.19 768,389.94 777.6,390.65
+      787.2,391.33 796.8,391.98 806.4,392.6 816,393.19 825.6,393.75 835.2,394.28 844.8,394.79 854.4,395.27
+      864,395.73 873.6,396.16 883.2,396.56 892.8,396.94 902.4,397.3 912,397.64 921.6,397.95 931.2,398.23
+      940.8,398.5 950.4,398.74 960,398.96 969.6,399.16 979.2,399.34 988.8,399.49 998.4,399.63 1008,399.74
+      1017.6,399.83 1027.2,399.91 1036.8,399.96 1046.4,399.99 1056,400"/>
+    <polyline id="mid-gain" class="curve" stroke="#078057" points="
+      96,400 105.6,387.96 115.2,376.05 124.8,364.4 134.4,353.1 144,342.27 153.6,331.98 163.2,322.29
+      172.8,313.25 182.4,304.88 192,297.18 201.6,290.17 211.2,283.81 220.8,278.1 230.4,272.99 240,268.47
+      249.6,264.49 259.2,261.02 268.8,258.03 278.4,255.48 288,253.34 297.6,251.58 307.2,250.17 316.8,249.08
+      326.4,248.28 336,247.76 345.6,247.49 355.2,247.44 364.8,247.61 374.4,247.97 384,248.51 393.6,249.21
+      403.2,250.06 412.8,251.06 422.4,252.17 432,253.41 441.6,254.75 451.2,256.19 460.8,257.72 470.4,259.33
+      480,261.02 489.6,262.78 499.2,264.6 508.8,266.49 518.4,268.42 528,270.41 537.6,272.44 547.2,274.51
+      556.8,276.61 566.4,278.76 576,280.93 585.6,283.13 595.2,285.36 604.8,287.61 614.4,289.88 624,292.17
+      633.6,294.48 643.2,296.8 652.8,299.13 662.4,301.48 672,303.84 681.6,306.21 691.2,308.58 700.8,310.97
+      710.4,313.36 720,315.75 729.6,318.15 739.2,320.56 748.8,322.96 758.4,325.37 768,327.79 777.6,330.2
+      787.2,332.61 796.8,335.03 806.4,337.44 816,339.86 825.6,342.28 835.2,344.69 844.8,347.11 854.4,349.52
+      864,351.94 873.6,354.35 883.2,356.76 892.8,359.17 902.4,361.58 912,363.99 921.6,366.4 931.2,368.8
+      940.8,371.21 950.4,373.61 960,376.01 969.6,378.41 979.2,380.82 988.8,383.22 998.4,385.61 1008,388.01
+      1017.6,390.41 1027.2,392.81 1036.8,395.21 1046.4,397.6 1056,400"/>
+    <polyline id="high-gain" class="curve" stroke="#2568c1" points="
+      96,400 105.6,395.46 115.2,390.93 124.8,386.4 134.4,381.89 144,377.39 153.6,372.91 163.2,368.46
+      172.8,364.03 182.4,359.64 192,355.28 201.6,350.96 211.2,346.68 220.8,342.44 230.4,338.26 240,334.12
+      249.6,330.04 259.2,326.01 268.8,322.04 278.4,318.13 288,314.28 297.6,310.49 307.2,306.77 316.8,303.11
+      326.4,299.52 336,296 345.6,292.55 355.2,289.16 364.8,285.85 374.4,282.61 384,279.43 393.6,276.33
+      403.2,273.3 412.8,270.33 422.4,267.44 432,264.62 441.6,261.86 451.2,259.17 460.8,256.55 470.4,254
+      480,251.52 489.6,249.1 499.2,246.74 508.8,244.45 518.4,242.22 528,240.05 537.6,237.95 547.2,235.9
+      556.8,233.92 566.4,231.99 576,230.11 585.6,228.3 595.2,226.54 604.8,224.83 614.4,223.17 624,221.57
+      633.6,220.02 643.2,218.51 652.8,217.06 662.4,215.65 672,214.29 681.6,212.98 691.2,211.71 700.8,210.48
+      710.4,209.3 720,208.16 729.6,207.06 739.2,206 748.8,204.98 758.4,204.01 768,203.06 777.6,202.16
+      787.2,201.29 796.8,200.46 806.4,199.67 816,198.91 825.6,198.19 835.2,197.49 844.8,196.84 854.4,196.21
+      864,195.62 873.6,195.06 883.2,194.53 892.8,194.03 902.4,193.56 912,193.12 921.6,192.72 931.2,192.34
+      940.8,191.99 950.4,191.67 960,191.38 969.6,191.11 979.2,190.88 988.8,190.67 998.4,190.49 1008,190.34
+      1017.6,190.22 1027.2,190.12 1036.8,190.05 1046.4,190.01 1056,190"/>
+
+    <!-- These three tones come from DspEngineTests. -->
+    <g id="tone-100">
+      <text class="name low" text-anchor="middle" x="144" y="162">Low · 100 Hz</text>
+      <path d="M144 173V199.36" stroke="#c13d40" stroke-width="1.8"/>
+      <circle cx="144" cy="199.36" r="7" stroke="#fbfdfe" stroke-width="2.5" fill="#c13d40"/>
+    </g>
+    <g id="tone-500">
+      <text class="name mid" text-anchor="middle" x="336" y="162">Mid · 500 Hz</text>
+      <path d="M336 173V247.76" stroke="#078057" stroke-width="1.8"/>
+      <circle cx="336" cy="247.76" r="7" stroke="#fbfdfe" stroke-width="2.5" fill="#078057"/>
+    </g>
+    <g id="tone-1500">
+      <text class="name high" text-anchor="middle" x="816" y="162">High · 1,500 Hz</text>
+      <path d="M816 173V198.91" stroke="#2568c1" stroke-width="1.8"/>
+      <circle cx="816" cy="198.91" r="7" stroke="#fbfdfe" stroke-width="2.5" fill="#2568c1"/>
+    </g>
+  </g>
+
+  <!-- Separate example from the README. Each PWM unit spans 0.9 px on the same 0–255 scale. -->
+  <g id="pwm">
+    <text class="subheading" x="35" y="528">One window · PWM values from 0 to 255</text>
+    <text class="tick" x="1085" y="528" text-anchor="end">Raw 120 · Low 100 · Mid 92 · High 80</text>
+    <path class="grid" d="M379 554V730M741 554V730"/>
+    <g id="DirectRgb" transform="translate(40 0)">
+      <text class="name" x="0" y="573">DirectRgb</text>
+      <text class="tick" x="0" y="600">Keep measured levels</text>
+      <text class="name low" x="0" y="640">R</text>
+      <rect class="track" x="28" y="625" width="229.5" height="18" rx="3"/>
+      <rect x="28" y="625" width="90.0" height="18" rx="3" fill="#c13d40"/>
+      <text class="name" x="312" y="640" text-anchor="end">100</text>
+      <text class="name mid" x="0" y="678">G</text>
+      <rect class="track" x="28" y="663" width="229.5" height="18" rx="3"/>
+      <rect x="28" y="663" width="82.8" height="18" rx="3" fill="#078057"/>
+      <text class="name" x="312" y="678" text-anchor="end">92</text>
+      <text class="name high" x="0" y="716">B</text>
+      <rect class="track" x="28" y="701" width="229.5" height="18" rx="3"/>
+      <rect x="28" y="701" width="72.0" height="18" rx="3" fill="#2568c1"/>
+      <text class="name" x="312" y="716" text-anchor="end">80</text>
+    </g>
+    <g id="DominantRgb" transform="translate(402 0)">
+      <text class="name" x="0" y="573">DominantRgb</text>
+      <text class="tick" x="0" y="600">Scale 82–100% of the peak to 0–255</text>
+      <text class="name low" x="0" y="640">R</text>
+      <rect class="track" x="28" y="625" width="229.5" height="18" rx="3"/>
+      <rect x="28" y="625" width="229.5" height="18" rx="3" fill="#c13d40"/>
+      <text class="name" x="312" y="640" text-anchor="end">255</text>
+      <text class="name mid" x="0" y="678">G</text>
+      <rect class="track" x="28" y="663" width="229.5" height="18" rx="3"/>
+      <rect x="28" y="663" width="126.9" height="18" rx="3" fill="#078057"/>
+      <text class="name" x="312" y="678" text-anchor="end">141</text>
+      <text class="name high" x="0" y="716">B</text>
+      <rect class="track" x="28" y="701" width="229.5" height="18" rx="3"/>
+      <text class="name" x="312" y="716" text-anchor="end">0</text>
+    </g>
+    <g id="WeightedDominantRgb" transform="translate(764 0)">
+      <text class="name" x="0" y="573">WeightedDominantRgb</text>
+      <text class="tick" x="0" y="600">Divide weaker levels by four</text>
+      <text class="name low" x="0" y="640">R</text>
+      <rect class="track" x="28" y="625" width="229.5" height="18" rx="3"/>
+      <rect x="28" y="625" width="90.0" height="18" rx="3" fill="#c13d40"/>
+      <text class="name" x="312" y="640" text-anchor="end">100</text>
+      <text class="name mid" x="0" y="678">G</text>
+      <rect class="track" x="28" y="663" width="229.5" height="18" rx="3"/>
+      <rect x="28" y="663" width="20.7" height="18" rx="3" fill="#078057"/>
+      <text class="name" x="312" y="678" text-anchor="end">23</text>
+      <text class="name high" x="0" y="716">B</text>
+      <rect class="track" x="28" y="701" width="229.5" height="18" rx="3"/>
+      <rect x="28" y="701" width="18.0" height="18" rx="3" fill="#2568c1"/>
+      <text class="name" x="312" y="716" text-anchor="end">20</text>
+    </g>
+  </g>
+</svg>
